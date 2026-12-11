@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { Search, X } from "lucide-react";
+import { FileCheck2, Fingerprint, Link2, Search, X } from "lucide-react";
 import {
   categories,
   categoryLabel,
@@ -12,9 +12,10 @@ import {
 } from "@/data/portfolio";
 import { cn } from "@/lib/cn";
 import { matches } from "@/lib/text";
-import { ArrowLong, Frame, buttonClass } from "@/components/EditorialFrame";
+import { ArrowLong, Diamond, Frame, buttonClass } from "@/components/EditorialFrame";
+import { OrgIcon } from "@/components/OrgIcon";
 import { Reveal } from "@/components/Reveal";
-import { SectionHeader } from "@/components/ui";
+import { SectionHeader, Tag } from "@/components/ui";
 import { useUI } from "@/components/UIProvider";
 
 type Filter = "all" | CertCategory;
@@ -23,9 +24,6 @@ const filters: { id: Filter; label: string }[] = [{ id: "all", label: "Toutes" }
 
 /** Archive number of each certificate: its position in the full register. */
 const archiveNumber = new Map(certifications.map((cert, i) => [cert.id, String(i + 1).padStart(2, "0")]));
-
-/** Index columns on desktop: N° · title & issuer · category · date · arrow. */
-const columns = "lg:grid-cols-[3.5rem_minmax(0,1fr)_13.5rem_7.5rem_2.5rem]";
 
 function searchableText(cert: Certification): string {
   return [
@@ -39,10 +37,19 @@ function searchableText(cert: Certification): string {
   ].join(" ");
 }
 
-function verificationLabel(cert: Certification): string {
-  if (cert.verifyUrl) return "Lien de vérification";
-  if (cert.credential) return `${cert.credential.label} vérifiable`;
-  return "Certificat de complétion";
+function VerificationHint({ cert }: { cert: Certification }) {
+  const Icon = cert.verifyUrl ? Link2 : cert.credential ? Fingerprint : FileCheck2;
+  const label = cert.verifyUrl
+    ? "Lien de vérification"
+    : cert.credential
+      ? `${cert.credential.label} vérifiable`
+      : "Certificat de complétion";
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Icon className="size-3.5" strokeWidth={1.25} aria-hidden />
+      {label}
+    </span>
+  );
 }
 
 function CategoryBadge({ category }: { category: CertCategory }) {
@@ -53,55 +60,63 @@ function CategoryBadge({ category }: { category: CertCategory }) {
   );
 }
 
-function IndexRow({ cert, onOpen }: { cert: Certification; onOpen: (id: string) => void }) {
+function VaultCard({ cert, onOpen }: { cert: Certification; onOpen: (id: string) => void }) {
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(cert.id)}
-      aria-haspopup="dialog"
-      className={cn(
-        "group relative grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-x-3 px-1 py-5 text-left transition-colors duration-300 hover:bg-surface/45 focus-visible:bg-surface/45 focus-ring lg:items-center lg:gap-x-4 lg:px-4",
-        columns,
-      )}
+    <Frame
+      marks="bracket"
+      className="group flex h-full flex-col bg-panel/45 p-5 transition-[border-color,background-color,transform] duration-500 ease-out-expo hover:-translate-y-0.5 hover:border-line-gold hover:bg-surface/50"
     >
-      {/* Amber rule that rises along the left edge on hover. */}
-      <span
-        aria-hidden
-        className="absolute inset-y-0 left-0 w-[2px] origin-bottom scale-y-0 bg-gold transition-transform duration-500 ease-out-expo group-hover:scale-y-100 group-focus-visible:scale-y-100"
-      />
-
-      <span className="pt-1 font-mono text-[13px] font-medium text-bronze tabular-nums lg:pt-0">
-        <span className="sr-only">N° </span>
-        {archiveNumber.get(cert.id)}
-      </span>
-
-      <span className="block min-w-0">
-        <span className="font-display block text-[19px] leading-snug text-balance text-cream sm:text-[20px]">
-          {cert.title}
-        </span>
-        <span className="mt-1 block text-[13.5px] leading-snug text-sand">
-          {cert.issuer}
-          <span className="text-sand/75"> · {verificationLabel(cert)}</span>
-        </span>
-        <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 lg:hidden">
-          <CategoryBadge category={cert.category} />
-          <time dateTime={cert.dateISO} className="font-mono text-[11.5px] text-sand tabular-nums">
+      <div className="flex items-start justify-between gap-3">
+        <OrgIcon org={cert.org} />
+        <div className="flex flex-col items-end gap-1.5 pt-0.5">
+          <span aria-hidden className="label-mono text-[10px] text-bronze">
+            N° {archiveNumber.get(cert.id)}
+          </span>
+          <time dateTime={cert.dateISO} className="font-mono text-[11px] text-sand tabular-nums">
             {cert.date}
           </time>
-        </span>
-      </span>
+        </div>
+      </div>
 
-      <span className="hidden lg:block">
+      <p className="mt-5 flex min-w-0 items-center gap-2 text-[13px] text-sand">
+        <Diamond className="size-[6px]" />
+        <span className="truncate">{cert.issuer}</span>
+      </p>
+      <h3 className="font-display mt-2 text-[1.3rem] leading-snug font-normal text-balance text-cream">
+        <button
+          type="button"
+          onClick={() => onOpen(cert.id)}
+          aria-haspopup="dialog"
+          className="text-left outline-none after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:after:outline focus-visible:after:outline-1 focus-visible:after:outline-offset-2 focus-visible:after:outline-gold"
+        >
+          {cert.title}
+        </button>
+      </h3>
+
+      <div className="mt-4">
         <CategoryBadge category={cert.category} />
-      </span>
-      <time dateTime={cert.dateISO} className="hidden font-mono text-[12px] text-sand tabular-nums lg:block">
-        {cert.date}
-      </time>
+      </div>
+      <ul aria-label="Compétences" className="mt-3 flex flex-wrap gap-1.5">
+        {cert.tags.slice(0, 3).map((tag) => (
+          <li key={tag}>
+            <Tag>{tag}</Tag>
+          </li>
+        ))}
+      </ul>
 
-      <span className="self-center justify-self-end text-sand/60 transition-colors duration-300 group-hover:text-gold group-focus-visible:text-gold">
-        <ArrowLong />
-      </span>
-    </button>
+      <div className="mt-auto pt-5">
+        <div className="flex items-center justify-between gap-3 border-t border-line pt-4 text-[12px] text-sand/80">
+          <VerificationHint cert={cert} />
+          <span
+            aria-hidden
+            className="label-mono inline-flex items-center gap-2 text-[10px] text-sand transition-colors duration-300 group-hover:text-gold"
+          >
+            Détails
+            <ArrowLong className="w-6" />
+          </span>
+        </div>
+      </div>
+    </Frame>
   );
 }
 
@@ -146,8 +161,8 @@ export function CertVault() {
         <SectionHeader
           index="03"
           eyebrow="Coffre-fort · Archives"
-          title={<span id="certifications-title">Index des certifications</span>}
-          description={`${certifications.length} certifications complémentaires en Cloud, IA, cybersécurité, langues et stratégie d'entreprise. Ouvrez une ligne de l'index pour consulter les acquis et l'identifiant de vérification.`}
+          title={<span id="certifications-title">Coffre-fort des certifications</span>}
+          description={`${certifications.length} certifications complémentaires en Cloud, IA, cybersécurité, langues et stratégie d'entreprise. Sélectionnez une carte pour consulter les acquis et l'identifiant de vérification.`}
         />
       </Reveal>
 
@@ -227,37 +242,22 @@ export function CertVault() {
         {visible.length} certification{visible.length > 1 ? "s" : ""} affichée{visible.length > 1 ? "s" : ""}
       </p>
 
-      <div
-        aria-hidden
-        className={cn(
-          "label-mono hidden border-b border-line px-4 py-3 text-[10px] text-sand/70 lg:grid lg:gap-x-4",
-          columns,
-        )}
-      >
-        <span>N°</span>
-        <span>Intitulé · Émetteur</span>
-        <span>Catégorie</span>
-        <span>Date</span>
-        <span className="text-right tabular-nums">
-          {String(visible.length).padStart(2, "0")}/{certifications.length}
-        </span>
-      </div>
-
       {visible.length > 0 ? (
-        <motion.ul layout aria-label="Index des certifications">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {visible.map((cert) => (
+        <motion.ul layout aria-label="Certifications" className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {visible.map((cert, i) => (
               <motion.li
                 key={cert.id}
                 id={`cert-${cert.id}`}
                 layout
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="border-b border-line-soft"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.6, delay: (i % 3) * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                className="h-full"
               >
-                <IndexRow cert={cert} onOpen={openCert} />
+                <VaultCard cert={cert} onOpen={openCert} />
               </motion.li>
             ))}
           </AnimatePresence>

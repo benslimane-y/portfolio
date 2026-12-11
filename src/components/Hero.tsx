@@ -11,8 +11,6 @@ import { PaletteTrigger } from "@/components/PaletteTrigger";
 import { Reveal } from "@/components/Reveal";
 import { MonoLabel } from "@/components/ui";
 
-const romanNumerals = ["i.", "ii.", "iii."];
-
 /** Shared 1px rules of the KPI register: 2 × 2 on mobile, 4 in a row on desktop. */
 const kpiCellBorders = [
   "border-r border-b lg:border-b-0",
@@ -32,16 +30,15 @@ function ProfileCard() {
         </span>
       </div>
 
-      <ol className="mt-5 space-y-4">
-        {profile.highlights.map((item, i) => (
-          <li key={item} className="grid grid-cols-[2rem_1fr] items-baseline gap-2">
-            <span className="font-display text-[15px] text-bronze italic">{romanNumerals[i]}</span>
-            <span className="text-[14.5px] leading-snug text-cream">{item}</span>
+      <ul className="mt-1 divide-y divide-line-soft">
+        {profile.highlights.map((item) => (
+          <li key={item} className="py-3.5 text-[14.5px] leading-snug text-cream">
+            {item}
           </li>
         ))}
-      </ol>
+      </ul>
 
-      <dl className="mt-6 space-y-2.5 border-t border-line pt-5">
+      <dl className="mt-1 space-y-2.5 border-t border-line pt-5">
         {[
           ["Établissement", profile.school],
           ["Cycle", `${academicResults.year2.label} · ${academicResults.year2.period}`],
@@ -90,7 +87,6 @@ export function Hero() {
           <div className="label-mono flex items-center gap-4 text-[10px] text-sand/80">
             <span>Portfolio — Édition 2026</span>
             <span aria-hidden className="h-px flex-1 bg-line" />
-            <span>Folio 00</span>
           </div>
         </Reveal>
 
