@@ -11,7 +11,7 @@ function CodeRow({ label, value }: { label: string; value: string }) {
     <div>
       <dt className="font-mono text-[10px] tracking-[0.12em] text-fg-subtle uppercase">{label}</dt>
       <dd className="mt-1 flex items-center justify-between gap-3">
-        <span className="min-w-0 truncate font-mono text-xs text-fg-muted tabular-nums">{value}</span>
+        <span className="min-w-0 truncate font-mono text-xs text-fg tabular-nums">{value}</span>
         <CopyButton value={value} size="sm" ariaLabel={`Copier le ${label} Forage ${value}`} />
       </dd>
     </div>
@@ -22,16 +22,18 @@ function SimulationCard({ sim }: { sim: Simulation }) {
   const [domain] = sim.title.split(" Job Simulation");
 
   return (
-    <SpotlightCard id={`sim-${sim.id}`} className="flex h-full flex-col p-6">
+    <SpotlightCard id={`sim-${sim.id}`} tone="navy" className="flex h-full flex-col overflow-hidden p-6">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[#1E3A8A]" />
+      <div aria-hidden className="absolute top-0 left-6 h-1 w-10 bg-[#B45309]" />
       <div className="flex items-baseline justify-between gap-3 border-b border-line pb-4">
-        <span className="font-mono text-sm font-medium text-fg tabular-nums">{sim.index}</span>
+        <span className="font-mono text-sm font-semibold text-[#B45309] tabular-nums">{sim.index}</span>
         <time dateTime={sim.dateISO} className="font-mono text-[11px] text-fg-subtle tabular-nums">
           {sim.date}
         </time>
       </div>
 
       <p className="mt-6 font-mono text-[10px] tracking-[0.14em] text-fg-subtle uppercase">Job Simulation</p>
-      <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-fg">
+      <h3 className="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-[#1E3A8A]">
         {domain}
         <span className="sr-only"> Job Simulation</span>
       </h3>
@@ -40,7 +42,7 @@ function SimulationCard({ sim }: { sim: Simulation }) {
       <ol className="mt-3 space-y-3">
         {sim.missions.map((mission, i) => (
           <li key={mission} className="flex gap-3 text-sm leading-snug text-fg-muted">
-            <span className="mt-px font-mono text-[11px] text-fg-subtle tabular-nums">
+            <span className="mt-px font-mono text-[11px] font-medium text-[#B45309] tabular-nums">
               {Number(sim.index)}.{i + 1}
             </span>
             <span className="text-pretty">{mission}</span>
@@ -51,7 +53,7 @@ function SimulationCard({ sim }: { sim: Simulation }) {
       <div className="mt-auto pt-7">
         <div
           aria-hidden
-          className="h-px bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.12)_0_4px,transparent_4px_8px)]"
+          className="h-px bg-[repeating-linear-gradient(90deg,rgb(15_23_42/0.16)_0_4px,transparent_4px_8px)]"
         />
         <dl className="mt-4 space-y-3">
           <CodeRow label="Enrolment Code" value={sim.enrolmentCode} />
@@ -71,21 +73,22 @@ export function GoldmanSimulations() {
     >
       <Reveal>
         <SectionHeader
-          index="03"
+          index="04"
+          tone="navy"
           eyebrow="Finance · Études de cas"
           title={
             <span id="simulations-title">
               Simulations Pratiques
               <span className="sr-only"> · </span>
-              <span className="block text-fg-subtle">Goldman Sachs via Forage</span>
+              <span className="block text-[#1E3A8A]/70">Goldman Sachs via Forage</span>
             </span>
           }
           description="Programmes conçus par Goldman Sachs et diffusés sur la plateforme Forage : des études de cas pratiques qui reproduisent les missions réelles des équipes Operations, Audit interne et Risk. Il s'agit de simulations métier, présentées séparément des certifications."
           aside={
-            <div className="flex shrink-0 items-center gap-3 rounded-xl border border-line bg-white/[0.02] p-3 pr-4 shadow-hairline">
+            <div className="flex shrink-0 items-center gap-3 rounded-xl border border-blue-200 bg-white p-3 pr-4 shadow-card">
               <OrgIcon org="goldman-sachs" size="sm" />
               <div className="text-xs leading-tight">
-                <p className="font-medium text-fg">Goldman Sachs</p>
+                <p className="font-semibold text-[#1E3A8A]">Goldman Sachs</p>
                 <p className="mt-0.5 font-mono text-[11px] text-fg-subtle">via Forage · {simulations.length} programmes</p>
               </div>
             </div>

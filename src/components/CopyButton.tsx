@@ -53,8 +53,8 @@ export function CopyButton({
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-lg border font-medium transition-[color,background-color,border-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
         copied
-          ? "border-verified/30 bg-verified/10 text-emerald-300"
-          : "border-line bg-white/[0.03] text-fg-muted hover:border-line-strong hover:bg-white/[0.06] hover:text-fg",
+          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+          : "border-line bg-white text-fg-muted shadow-[0_1px_2px_rgb(15_23_42/0.05)] hover:border-line-strong hover:bg-slate-50 hover:text-fg",
         iconOnly
           ? size === "sm"
             ? "size-7"

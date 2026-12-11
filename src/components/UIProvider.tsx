@@ -100,9 +100,9 @@ export function UIProvider({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 4, scale: 0.98 }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="flex items-center gap-2 rounded-full border border-line bg-surface-hover/90 px-3.5 py-2 text-[13px] text-fg shadow-float backdrop-blur-xl"
+                className="flex items-center gap-2 rounded-full border border-line bg-white/95 px-3.5 py-2 text-[13px] font-medium text-fg shadow-float backdrop-blur-xl"
               >
-                <Check className="size-3.5 text-verified" strokeWidth={2.5} aria-hidden />
+                <Check className="size-3.5 text-emerald-600" strokeWidth={2.5} aria-hidden />
                 {toast.message}
               </motion.div>
             )}

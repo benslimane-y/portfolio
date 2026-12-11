@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { categoryLabel, certifications, profile, type Certification } from "@/data/portfolio";
 import { useDialogFocus, useScrollLock } from "@/lib/hooks";
+import { cn } from "@/lib/cn";
+import { categoryTone, tones } from "@/lib/tones";
 import { CopyButton } from "@/components/CopyButton";
 import { OrgIcon } from "@/components/OrgIcon";
 import { Tag } from "@/components/ui";
@@ -15,17 +17,20 @@ function ModalBody({ cert, onClose, closeRef }: {
   onClose: () => void;
   closeRef: RefObject<HTMLButtonElement | null>;
 }) {
+  const tone = categoryTone[cert.category];
   return (
     <>
+      <div aria-hidden className={cn("h-1 w-full", tones[tone].solid)} />
       <div className="flex items-start justify-between gap-4 border-b border-line p-5 sm:p-6">
         <div className="flex min-w-0 items-center gap-3.5">
-          <OrgIcon org={cert.org} size="lg" />
+          <OrgIcon org={cert.org} size="lg" tone={tone} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-fg">{cert.issuer}</p>
+            <p className="truncate text-sm font-semibold text-fg">{cert.issuer}</p>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-[11px] text-fg-subtle tabular-nums">
               <time dateTime={cert.dateISO}>{cert.date}</time>
-              <span aria-hidden>·</span>
-              <span>{categoryLabel[cert.category]}</span>
+              <span className={cn("rounded-full border px-1.5 font-sans text-[11px] font-medium", tones[tone].badge)}>
+                {categoryLabel[cert.category]}
+              </span>
             </p>
           </div>
         </div>
@@ -34,7 +39,7 @@ function ModalBody({ cert, onClose, closeRef }: {
           type="button"
           onClick={onClose}
           aria-label="Fermer"
-          className="-mt-1 -mr-1 flex size-8 shrink-0 items-center justify-center rounded-lg text-fg-subtle transition-colors outline-none hover:bg-white/[0.06] hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/60"
+          className="-mt-1 -mr-1 flex size-8 shrink-0 items-center justify-center rounded-lg text-fg-subtle transition-colors outline-none hover:bg-slate-100 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/50"
         >
           <X className="size-4" aria-hidden />
         </button>
@@ -53,12 +58,12 @@ function ModalBody({ cert, onClose, closeRef }: {
         <ul aria-label="Compétences" className="mt-5 flex flex-wrap gap-1.5">
           {cert.tags.map((tag) => (
             <li key={tag}>
-              <Tag>{tag}</Tag>
+              <Tag tone={tone}>{tag}</Tag>
             </li>
           ))}
         </ul>
 
-        <div className="mt-6 rounded-xl border border-line bg-black/25 p-4">
+        <div className="mt-6 rounded-xl border border-line bg-slate-50/80 p-4">
           <p className="font-mono text-[10px] tracking-[0.12em] text-fg-subtle uppercase">Vérification</p>
 
           {cert.credential ? (
@@ -88,7 +93,7 @@ function ModalBody({ cert, onClose, closeRef }: {
                 href={cert.verifyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group/link inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-fg px-3.5 text-[13px] font-semibold text-bg transition-colors outline-none hover:bg-white focus-visible:ring-2 focus-visible:ring-accent/70"
+                className="group/link inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-[13px] font-semibold text-white shadow-button transition-colors outline-none hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2"
               >
                 Vérifier en ligne
                 <ArrowUpRight className="size-3.5 transition-transform group-hover/link:translate-x-px group-hover/link:-translate-y-px" strokeWidth={2.25} aria-hidden />
@@ -99,7 +104,7 @@ function ModalBody({ cert, onClose, closeRef }: {
                 href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group/link inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-white/[0.03] px-3.5 text-[13px] font-medium text-fg-muted transition-colors outline-none hover:bg-white/[0.06] hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/60"
+                className="group/link inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3.5 text-[13px] font-medium text-fg-muted shadow-card transition-colors outline-none hover:border-line-strong hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/50"
               >
                 Voir le profil LinkedIn
                 <ArrowUpRight className="size-3.5 transition-transform group-hover/link:translate-x-px group-hover/link:-translate-y-px" aria-hidden />
@@ -155,7 +160,7 @@ export function CertModal() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <div aria-hidden className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={closeCert} />
+          <div aria-hidden className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm" onClick={closeCert} />
           <motion.div
             ref={panelRef}
             role="dialog"
@@ -167,7 +172,7 @@ export function CertModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-line-strong bg-surface shadow-float outline-none sm:max-h-[calc(100dvh-3rem)]"
+            className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-white shadow-float outline-none sm:max-h-[calc(100dvh-3rem)]"
           >
             <ModalBody cert={cert} onClose={closeCert} closeRef={closeRef} />
           </motion.div>

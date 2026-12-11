@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { OrgId } from "@/data/portfolio";
 import { cn } from "@/lib/cn";
+import { tones, type Tone } from "@/lib/tones";
 
 type Size = "sm" | "md" | "lg";
 
@@ -30,6 +31,27 @@ const orgName: Record<OrgId, string> = {
   estin: "ESTIN",
   ef: "EF SET",
   sap: "SAP",
+  origo: "Club Scientifique Origo",
+  "aws-sbg": "AWS Student Builder Group",
+};
+
+/** Domain colour of each issuer's emblem. */
+export const orgTone: Record<OrgId, Tone> = {
+  microsoft: "sky",
+  huawei: "sky",
+  anthropic: "indigo",
+  "microsoft-linkedin": "indigo",
+  unesco: "indigo",
+  unodc: "emerald",
+  "open-moocs": "emerald",
+  lvmh: "amber",
+  google: "amber",
+  "goldman-sachs": "navy",
+  estin: "indigo",
+  ef: "emerald",
+  sap: "indigo",
+  origo: "indigo",
+  "aws-sbg": "orange",
 };
 
 /** Monogram rendered inside the 24×24 viewBox. */
@@ -129,6 +151,23 @@ const glyphs: Record<OrgId, ReactNode> = {
   ),
   ef: <Monogram text="EF" />,
   sap: <Monogram text="SAP" size={9} />,
+  // Orbit around an origin point.
+  origo: (
+    <g fill="none" stroke="currentColor" strokeWidth="1.4">
+      <circle cx="12" cy="12" r="7.5" />
+      <ellipse cx="12" cy="12" rx="7.5" ry="3" transform="rotate(-30 12 12)" opacity="0.6" />
+      <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" />
+    </g>
+  ),
+  // Stacked building blocks.
+  "aws-sbg": (
+    <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
+      <path d="M12 3.8 18.5 7.4 12 11 5.5 7.4Z" />
+      <path d="M5.5 7.4v4.8L12 15.8l6.5-3.6V7.4" opacity="0.75" />
+      <path d="M5.5 12.2v4.4L12 20.2l6.5-3.6v-4.4" opacity="0.5" />
+      <path d="M12 11v9.2" opacity="0.5" />
+    </g>
+  ),
 };
 
 interface OrgIconProps {
@@ -137,14 +176,17 @@ interface OrgIconProps {
   className?: string;
   /** Set when the icon carries meaning on its own (no adjacent label). */
   labelled?: boolean;
+  /** Overrides the default domain colour of the issuer. */
+  tone?: Tone;
 }
 
 /** Minimal local SVG emblem for each issuing organisation. */
-export function OrgIcon({ org, size = "md", className, labelled = false }: OrgIconProps) {
+export function OrgIcon({ org, size = "md", className, labelled = false, tone }: OrgIconProps) {
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center border border-line bg-gradient-to-b from-white/[0.07] to-white/[0.015] text-zinc-200 shadow-hairline",
+        "relative inline-flex shrink-0 items-center justify-center border shadow-[0_1px_2px_rgb(15_23_42/0.05)]",
+        tones[tone ?? orgTone[org]].frame,
         frameSize[size],
         className,
       )}
