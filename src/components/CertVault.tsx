@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { ArrowRight, FileCheck2, Fingerprint, Link2, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import {
   categories,
   categoryLabel,
@@ -12,21 +12,20 @@ import {
 } from "@/data/portfolio";
 import { cn } from "@/lib/cn";
 import { matches } from "@/lib/text";
-import { categoryTone, tones, type Tone } from "@/lib/tones";
-import { OrgIcon } from "@/components/OrgIcon";
+import { ArrowLong, Frame, buttonClass } from "@/components/EditorialFrame";
 import { Reveal } from "@/components/Reveal";
-import { SpotlightCard } from "@/components/SpotlightCard";
-import { SectionHeader, Tag } from "@/components/ui";
+import { SectionHeader } from "@/components/ui";
 import { useUI } from "@/components/UIProvider";
 
 type Filter = "all" | CertCategory;
 
-const filterTone = (filter: Filter): Tone => (filter === "all" ? "slate" : categoryTone[filter]);
+const filters: { id: Filter; label: string }[] = [{ id: "all", label: "Toutes" }, ...categories];
 
-const filters: { id: Filter; label: string }[] = [
-  { id: "all", label: "Toutes" },
-  ...categories,
-];
+/** Archive number of each certificate: its position in the full register. */
+const archiveNumber = new Map(certifications.map((cert, i) => [cert.id, String(i + 1).padStart(2, "0")]));
+
+/** Index columns on desktop: N° · title & issuer · category · date · arrow. */
+const columns = "lg:grid-cols-[3.5rem_minmax(0,1fr)_13.5rem_7.5rem_2.5rem]";
 
 function searchableText(cert: Certification): string {
   return [
@@ -40,79 +39,69 @@ function searchableText(cert: Certification): string {
   ].join(" ");
 }
 
-function VerificationHint({ cert }: { cert: Certification }) {
-  if (cert.verifyUrl) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <Link2 className="size-3.5" strokeWidth={1.75} aria-hidden />
-        Lien de vérification
-      </span>
-    );
-  }
-  if (cert.credential) {
-    return (
-      <span className="inline-flex items-center gap-1.5">
-        <Fingerprint className="size-3.5" strokeWidth={1.75} aria-hidden />
-        {cert.credential.label} vérifiable
-      </span>
-    );
-  }
+function verificationLabel(cert: Certification): string {
+  if (cert.verifyUrl) return "Lien de vérification";
+  if (cert.credential) return `${cert.credential.label} vérifiable`;
+  return "Certificat de complétion";
+}
+
+function CategoryBadge({ category }: { category: CertCategory }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <FileCheck2 className="size-3.5" strokeWidth={1.75} aria-hidden />
-      Certificat de complétion
+    <span className="label-mono inline-flex items-center rounded-[2px] border border-lavender/50 bg-lavender/25 px-2 py-1 text-[9.5px] leading-none whitespace-nowrap text-cream">
+      {categoryLabel[category]}
     </span>
   );
 }
 
-function VaultCard({ cert, onOpen }: { cert: Certification; onOpen: (id: string) => void }) {
-  const tone = categoryTone[cert.category];
+function IndexRow({ cert, onOpen }: { cert: Certification; onOpen: (id: string) => void }) {
   return (
-    <SpotlightCard id={`cert-${cert.id}`} tone={tone} className={cn("flex h-full flex-col p-5", tones[tone].hoverBorder)}>
-      <div className="flex items-start justify-between gap-3">
-        <OrgIcon org={cert.org} tone={tone} />
-        <time
-          dateTime={cert.dateISO}
-          className="pt-0.5 font-mono text-[11px] text-fg-subtle tabular-nums"
-        >
-          {cert.date}
-        </time>
-      </div>
+    <button
+      type="button"
+      onClick={() => onOpen(cert.id)}
+      aria-haspopup="dialog"
+      className={cn(
+        "group relative grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-x-3 px-1 py-5 text-left transition-colors duration-300 hover:bg-surface/45 focus-visible:bg-surface/45 focus-ring lg:items-center lg:gap-x-4 lg:px-4",
+        columns,
+      )}
+    >
+      {/* Amber rule that rises along the left edge on hover. */}
+      <span
+        aria-hidden
+        className="absolute inset-y-0 left-0 w-[2px] origin-bottom scale-y-0 bg-gold transition-transform duration-500 ease-out-expo group-hover:scale-y-100 group-focus-visible:scale-y-100"
+      />
 
-      <p className="mt-5 flex min-w-0 items-center gap-2 text-xs text-fg-subtle">
-        <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", tones[tone].solid)} />
-        <span className="truncate">{cert.issuer}</span>
-      </p>
-      <h3 className="mt-1.5 text-[15px] leading-snug font-semibold tracking-[-0.01em] text-balance text-fg">
-        <button
-          type="button"
-          onClick={() => onOpen(cert.id)}
-          aria-haspopup="dialog"
-          className="text-left outline-none after:absolute after:inset-0 after:z-10 after:rounded-2xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-accent/50"
-        >
+      <span className="pt-1 font-mono text-[13px] font-medium text-bronze tabular-nums lg:pt-0">
+        <span className="sr-only">N° </span>
+        {archiveNumber.get(cert.id)}
+      </span>
+
+      <span className="block min-w-0">
+        <span className="font-display block text-[19px] leading-snug text-balance text-cream sm:text-[20px]">
           {cert.title}
-        </button>
-      </h3>
-
-      <ul aria-label="Compétences" className="mt-4 flex flex-wrap gap-1.5">
-        {cert.tags.slice(0, 3).map((tag) => (
-          <li key={tag}>
-            <Tag tone={tone}>{tag}</Tag>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-auto flex items-center justify-between gap-3 pt-6 text-xs text-fg-subtle">
-        <VerificationHint cert={cert} />
-        <span
-          aria-hidden
-          className={cn("inline-flex items-center gap-1 font-semibold transition-colors", tones[tone].text)}
-        >
-          Détails
-          <ArrowRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover/card:translate-x-0.5" />
         </span>
-      </div>
-    </SpotlightCard>
+        <span className="mt-1 block text-[13.5px] leading-snug text-sand">
+          {cert.issuer}
+          <span className="text-sand/75"> · {verificationLabel(cert)}</span>
+        </span>
+        <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 lg:hidden">
+          <CategoryBadge category={cert.category} />
+          <time dateTime={cert.dateISO} className="font-mono text-[11.5px] text-sand tabular-nums">
+            {cert.date}
+          </time>
+        </span>
+      </span>
+
+      <span className="hidden lg:block">
+        <CategoryBadge category={cert.category} />
+      </span>
+      <time dateTime={cert.dateISO} className="hidden font-mono text-[12px] text-sand tabular-nums lg:block">
+        {cert.date}
+      </time>
+
+      <span className="self-center justify-self-end text-sand/60 transition-colors duration-300 group-hover:text-gold group-focus-visible:text-gold">
+        <ArrowLong />
+      </span>
+    </button>
   );
 }
 
@@ -151,30 +140,24 @@ export function CertVault() {
     <section
       id="certifications"
       aria-labelledby="certifications-title"
-      className="mx-auto max-w-5xl px-5 py-16 sm:px-6 sm:py-20"
+      className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
     >
       <Reveal>
         <SectionHeader
           index="03"
-          tone="indigo"
-          eyebrow="Coffre-fort"
-          title={<span id="certifications-title">Certifications</span>}
-          description={`${certifications.length} certifications complémentaires en Cloud, IA, cybersécurité, langues et stratégie d'entreprise. Sélectionnez une carte pour consulter les acquis et l'identifiant de vérification.`}
+          eyebrow="Coffre-fort · Archives"
+          title={<span id="certifications-title">Index des certifications</span>}
+          description={`${certifications.length} certifications complémentaires en Cloud, IA, cybersécurité, langues et stratégie d'entreprise. Ouvrez une ligne de l'index pour consulter les acquis et l'identifiant de vérification.`}
         />
       </Reveal>
 
       <Reveal delay={0.05}>
-        <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col-reverse gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:border-b lg:border-line">
           <LayoutGroup id="vault-filters">
-            <div className="-mx-5 overflow-x-auto px-5 no-scrollbar sm:mx-0 sm:px-0">
-              <div
-                role="group"
-                aria-label="Filtrer par catégorie"
-                className="inline-flex items-center gap-0.5 rounded-xl border border-line bg-white p-1 shadow-card"
-              >
+            <div className="-mx-5 overflow-x-auto border-b border-line px-5 no-scrollbar sm:-mx-8 sm:px-8 lg:mx-0 lg:border-b-0 lg:px-0">
+              <div role="group" aria-label="Filtrer par catégorie" className="flex items-end gap-6">
                 {filters.map((item) => {
                   const isActive = filter === item.id;
-                  const tone = tones[filterTone(item.id)];
                   return (
                     <button
                       key={item.id}
@@ -182,27 +165,27 @@ export function CertVault() {
                       aria-pressed={isActive}
                       onClick={() => setFilter(item.id)}
                       className={cn(
-                        "relative isolate inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
-                        isActive ? (item.id === "all" ? "text-fg" : tone.text) : "text-fg-subtle hover:text-fg",
+                        "relative inline-flex h-12 shrink-0 items-center gap-2 text-[14px] whitespace-nowrap transition-colors duration-300 focus-ring",
+                        isActive ? "text-cream" : "text-sand/80 hover:text-cream",
                       )}
                     >
-                      {isActive && (
-                        <motion.span
-                          layoutId="vault-filter-pill"
-                          aria-hidden
-                          className={cn("absolute inset-0 -z-10 rounded-lg border", tone.badge)}
-                          transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                        />
-                      )}
                       {item.label}
                       <span
                         className={cn(
-                          "font-mono text-[11px] tabular-nums transition-colors",
-                          isActive ? (item.id === "all" ? "text-fg-muted" : tone.text) : "text-slate-400",
+                          "font-mono text-[10.5px] tabular-nums",
+                          isActive ? "text-gold" : "text-sand/70",
                         )}
                       >
-                        {counts[item.id]}
+                        {String(counts[item.id]).padStart(2, "0")}
                       </span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="vault-filter-rule"
+                          aria-hidden
+                          className="absolute inset-x-0 bottom-0 h-[2px] bg-gold"
+                          transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -210,21 +193,18 @@ export function CertVault() {
             </div>
           </LayoutGroup>
 
-          <div className="relative w-full lg:w-64">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"
-              aria-hidden
-            />
+          <div className="relative flex h-11 w-full items-center border border-line transition-colors focus-within:border-gold/70 lg:mb-1.5 lg:h-10 lg:w-64 lg:shrink-0">
+            <Search className="pointer-events-none ml-3 size-3.5 shrink-0 text-sand/75" strokeWidth={1.25} aria-hidden />
             <input
               ref={inputRef}
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Rechercher…"
+              placeholder="Rechercher dans l'index…"
               aria-label="Rechercher une certification"
               autoComplete="off"
               spellCheck={false}
-              className="h-10 w-full rounded-xl border border-line bg-white pr-9 pl-9 text-[13px] text-fg shadow-card transition-colors outline-none placeholder:text-fg-subtle hover:border-line-strong focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 [&::-webkit-search-cancel-button]:appearance-none"
+              className="h-full min-w-0 flex-1 bg-transparent pr-9 pl-3 text-[13.5px] text-cream outline-none placeholder:text-sand/70 [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query && (
               <button
@@ -234,9 +214,9 @@ export function CertVault() {
                   inputRef.current?.focus();
                 }}
                 aria-label="Effacer la recherche"
-                className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-fg-subtle transition-colors outline-none hover:bg-slate-100 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/50"
+                className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center text-sand transition-colors hover:text-cream focus-ring"
               >
-                <X className="size-3.5" aria-hidden />
+                <X className="size-3.5" strokeWidth={1.25} aria-hidden />
               </button>
             )}
           </div>
@@ -247,37 +227,49 @@ export function CertVault() {
         {visible.length} certification{visible.length > 1 ? "s" : ""} affichée{visible.length > 1 ? "s" : ""}
       </p>
 
+      <div
+        aria-hidden
+        className={cn(
+          "label-mono hidden border-b border-line px-4 py-3 text-[10px] text-sand/70 lg:grid lg:gap-x-4",
+          columns,
+        )}
+      >
+        <span>N°</span>
+        <span>Intitulé · Émetteur</span>
+        <span>Catégorie</span>
+        <span>Date</span>
+        <span className="text-right tabular-nums">
+          {String(visible.length).padStart(2, "0")}/{certifications.length}
+        </span>
+      </div>
+
       {visible.length > 0 ? (
-        <motion.ul layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.ul layout aria-label="Index des certifications">
           <AnimatePresence mode="popLayout" initial={false}>
             {visible.map((cert) => (
               <motion.li
                 key={cert.id}
+                id={`cert-${cert.id}`}
                 layout
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="h-full"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className="border-b border-line-soft"
               >
-                <VaultCard cert={cert} onOpen={openCert} />
+                <IndexRow cert={cert} onOpen={openCert} />
               </motion.li>
             ))}
           </AnimatePresence>
         </motion.ul>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-white/60 px-6 py-16 text-center">
-          <Search className="size-5 text-fg-subtle" aria-hidden />
-          <p className="mt-4 text-sm text-fg">Aucune certification ne correspond.</p>
-          <p className="mt-1 max-w-xs font-mono text-xs break-all text-fg-subtle">« {query} »</p>
-          <button
-            type="button"
-            onClick={reset}
-            className="mt-5 inline-flex h-8 items-center rounded-lg border border-line bg-white px-3 text-xs font-medium text-fg-muted shadow-card transition-colors outline-none hover:bg-slate-50 hover:text-fg focus-visible:ring-2 focus-visible:ring-accent/50"
-          >
+        <Frame className="mt-8 flex flex-col items-center justify-center px-6 py-16 text-center">
+          <p className="font-display text-2xl text-cream italic">Aucune archive ne correspond.</p>
+          <p className="mt-2 max-w-xs font-mono text-xs break-all text-sand">« {query} »</p>
+          <button type="button" onClick={reset} className={cn(buttonClass("secondary", "sm"), "mt-6")}>
             Réinitialiser les filtres
           </button>
-        </div>
+        </Frame>
       )}
     </section>
   );

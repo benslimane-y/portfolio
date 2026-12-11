@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import type { OrgId } from "@/data/portfolio";
 import { cn } from "@/lib/cn";
-import { tones, type Tone } from "@/lib/tones";
 
 type Size = "sm" | "md" | "lg";
 
 const frameSize: Record<Size, string> = {
-  sm: "size-8 rounded-[9px]",
-  md: "size-10 rounded-[11px]",
-  lg: "size-12 rounded-[13px]",
+  sm: "size-8",
+  md: "size-10",
+  lg: "size-12",
 };
 
 const glyphSize: Record<Size, string> = {
@@ -17,7 +16,7 @@ const glyphSize: Record<Size, string> = {
   lg: "size-[26px]",
 };
 
-const orgName: Record<OrgId, string> = {
+export const orgName: Record<OrgId, string> = {
   microsoft: "Microsoft",
   huawei: "Huawei ICT Academy",
   anthropic: "Anthropic",
@@ -35,25 +34,6 @@ const orgName: Record<OrgId, string> = {
   "aws-sbg": "AWS Student Builder Group",
 };
 
-/** Domain colour of each issuer's emblem. */
-export const orgTone: Record<OrgId, Tone> = {
-  microsoft: "sky",
-  huawei: "sky",
-  anthropic: "indigo",
-  "microsoft-linkedin": "indigo",
-  unesco: "indigo",
-  unodc: "emerald",
-  "open-moocs": "emerald",
-  lvmh: "amber",
-  google: "amber",
-  "goldman-sachs": "navy",
-  estin: "indigo",
-  ef: "emerald",
-  sap: "indigo",
-  origo: "indigo",
-  "aws-sbg": "orange",
-};
-
 /** Monogram rendered inside the 24×24 viewBox. */
 function Monogram({ text, size = 11 }: { text: string; size?: number }) {
   return (
@@ -65,8 +45,8 @@ function Monogram({ text, size = 11 }: { text: string; size?: number }) {
       fill="currentColor"
       fontFamily="var(--font-mono), ui-monospace, monospace"
       fontSize={size}
-      fontWeight={600}
-      letterSpacing="-0.02em"
+      fontWeight={500}
+      letterSpacing="0.02em"
     >
       {text}
     </text>
@@ -74,22 +54,22 @@ function Monogram({ text, size = 11 }: { text: string; size?: number }) {
 }
 
 const glyphs: Record<OrgId, ReactNode> = {
-  // Four quiet squares — the only geometric reference to the issuer.
+  // Four sober squares — one solid, three drawn in outline.
   microsoft: (
-    <g>
-      <rect x="4" y="4" width="7.2" height="7.2" rx="0.6" fill="currentColor" opacity="0.92" />
-      <rect x="12.8" y="4" width="7.2" height="7.2" rx="0.6" fill="currentColor" opacity="0.62" />
-      <rect x="4" y="12.8" width="7.2" height="7.2" rx="0.6" fill="currentColor" opacity="0.62" />
-      <rect x="12.8" y="12.8" width="7.2" height="7.2" rx="0.6" fill="currentColor" opacity="0.34" />
+    <g fill="none" stroke="currentColor" strokeWidth="1">
+      <rect x="4.5" y="4.5" width="6.5" height="6.5" fill="currentColor" />
+      <rect x="13" y="4.5" width="6.5" height="6.5" />
+      <rect x="4.5" y="13" width="6.5" height="6.5" />
+      <rect x="13" y="13" width="6.5" height="6.5" />
     </g>
   ),
   // Microsoft squares paired with a lowercase "in" for the LinkedIn Learning path.
   "microsoft-linkedin": (
     <g>
-      <rect x="3" y="7.5" width="4.1" height="4.1" rx="0.4" fill="currentColor" opacity="0.9" />
-      <rect x="7.9" y="7.5" width="4.1" height="4.1" rx="0.4" fill="currentColor" opacity="0.6" />
-      <rect x="3" y="12.4" width="4.1" height="4.1" rx="0.4" fill="currentColor" opacity="0.6" />
-      <rect x="7.9" y="12.4" width="4.1" height="4.1" rx="0.4" fill="currentColor" opacity="0.35" />
+      <rect x="3" y="7.5" width="4.1" height="4.1" fill="currentColor" opacity="0.9" />
+      <rect x="7.9" y="7.5" width="4.1" height="4.1" fill="currentColor" opacity="0.6" />
+      <rect x="3" y="12.4" width="4.1" height="4.1" fill="currentColor" opacity="0.6" />
+      <rect x="7.9" y="12.4" width="4.1" height="4.1" fill="currentColor" opacity="0.35" />
       <text
         x="17.6"
         y="12"
@@ -176,17 +156,17 @@ interface OrgIconProps {
   className?: string;
   /** Set when the icon carries meaning on its own (no adjacent label). */
   labelled?: boolean;
-  /** Overrides the default domain colour of the issuer. */
-  tone?: Tone;
+  /** Draws the square hairline frame around the glyph. */
+  framed?: boolean;
 }
 
-/** Minimal local SVG emblem for each issuing organisation. */
-export function OrgIcon({ org, size = "md", className, labelled = false, tone }: OrgIconProps) {
+/** Minimal local SVG emblem for each issuing organisation, in moon cream. */
+export function OrgIcon({ org, size = "md", className, labelled = false, framed = true }: OrgIconProps) {
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center border shadow-[0_1px_2px_rgb(15_23_42/0.05)]",
-        tones[tone ?? orgTone[org]].frame,
+        "relative inline-flex shrink-0 items-center justify-center text-cream",
+        framed && "border border-line",
         frameSize[size],
         className,
       )}

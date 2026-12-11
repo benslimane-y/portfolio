@@ -1,31 +1,42 @@
-import { ArrowUpRight } from "lucide-react";
-import { profile } from "@/data/portfolio";
+import { academicResults, profile } from "@/data/portfolio";
+import { ArrowDiagonal, Diamond } from "@/components/EditorialFrame";
 import { ShortcutKbd } from "@/components/ShortcutHint";
 
 export function Footer() {
   return (
-    <footer className="mx-auto max-w-5xl px-5 pb-10 sm:px-6">
-      <div className="flex flex-col gap-4 border-t border-line pt-8 text-[13px] text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          <span className="font-medium text-fg">{profile.name}</span> · {profile.school} 2CP — Concours Portfolios 2026
-        </p>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <p className="hidden items-center gap-1.5 sm:inline-flex">
-            Appuyez sur <ShortcutKbd /> pour naviguer
-          </p>
+    <footer className="border-t border-line bg-espresso/60">
+      <div className="mx-auto max-w-6xl px-5 pt-16 pb-10 sm:px-8">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-display text-[2.4rem] leading-none text-cream sm:text-5xl">{profile.name}</p>
+            <p className="font-display mt-3 text-xl text-sand italic">{profile.headline}</p>
+          </div>
           <a
             href={profile.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1 font-medium text-blue-700 transition-colors outline-none hover:text-blue-800 focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-accent/50"
+            className="group label-mono inline-flex items-center gap-3 self-start text-gold transition-colors duration-300 hover:text-cream focus-ring lg:self-auto"
           >
-            LinkedIn
-            <ArrowUpRight
-              className="size-3.5 transition-transform group-hover:translate-x-px group-hover:-translate-y-px"
-              aria-hidden
-            />
+            Me retrouver sur LinkedIn
+            <ArrowDiagonal />
             <span className="sr-only">(nouvel onglet)</span>
           </a>
+        </div>
+
+        <div className="mt-12 flex items-center gap-4">
+          <span aria-hidden className="h-px flex-1 bg-line" />
+          <Diamond className="size-[7px]" />
+          <span aria-hidden className="h-px flex-1 bg-line" />
+        </div>
+
+        <div className="label-mono mt-8 flex flex-col gap-4 text-[10px] text-sand/75 md:flex-row md:items-center md:justify-between">
+          <p>
+            {profile.school} · {academicResults.year2.label} — Concours Portfolios 2026
+          </p>
+          <p>Composé en Newsreader, DM Sans &amp; IBM Plex Mono</p>
+          <p className="hidden items-center gap-2 sm:inline-flex">
+            <ShortcutKbd /> Index rapide
+          </p>
         </div>
       </div>
     </footer>

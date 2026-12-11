@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { Diamond } from "@/components/EditorialFrame";
 
 interface UIContextValue {
   paletteOpen: boolean;
@@ -96,13 +96,13 @@ export function UIProvider({ children }: { children: ReactNode }) {
             {toast && (
               <motion.div
                 key={toast.id}
-                initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="flex items-center gap-2 rounded-full border border-line bg-white/95 px-3.5 py-2 text-[13px] font-medium text-fg shadow-float backdrop-blur-xl"
+                className="flex items-center gap-3 rounded-[2px] border border-sand/30 bg-panel px-4 py-2.5 font-mono text-[12px] tracking-[0.04em] text-cream"
               >
-                <Check className="size-3.5 text-emerald-600" strokeWidth={2.5} aria-hidden />
+                <Diamond className="size-[7px]" />
                 {toast.message}
               </motion.div>
             )}

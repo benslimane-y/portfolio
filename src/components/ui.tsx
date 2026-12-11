@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { tones, type Tone } from "@/lib/tones";
+import { Diamond } from "@/components/EditorialFrame";
 
 /* ------------------------------------------------------------------ */
 /* Small presentational primitives (server-safe)                       */
@@ -18,8 +18,8 @@ export function Kbd({
   return (
     <kbd
       className={cn(
-        "inline-flex items-center justify-center rounded-[5px] border border-line border-b-line-strong bg-white font-mono leading-none font-medium text-fg-subtle tabular-nums shadow-[0_1px_0_rgb(15_23_42/0.04)]",
-        size === "sm" ? "h-[18px] min-w-[18px] px-1 text-[10px]" : "h-5 min-w-5 px-1.5 text-[11px]",
+        "inline-flex items-center justify-center rounded-[2px] border border-sand/30 font-mono leading-none text-sand tabular-nums",
+        size === "sm" ? "h-[18px] min-w-[18px] px-1 text-[10px]" : "h-5 min-w-5 px-1.5 text-[11px] tracking-[0.06em]",
         className,
       )}
     >
@@ -28,56 +28,12 @@ export function Kbd({
   );
 }
 
-type DotTone = "verified" | "pending" | "accent" | "orange" | "indigo" | "sky";
-
-const dotColor: Record<DotTone, string> = {
-  verified: "bg-emerald-500",
-  pending: "bg-amber-500",
-  accent: "bg-blue-500",
-  orange: "bg-orange-500",
-  indigo: "bg-indigo-500",
-  sky: "bg-sky-500",
-};
-
-/** Status dot with an optional soft ping halo. */
-export function StatusDot({
-  tone,
-  pulse = false,
-  className,
-}: {
-  tone: DotTone;
-  pulse?: boolean;
-  className?: string;
-}) {
-  return (
-    <span aria-hidden className={cn("relative inline-flex size-1.5 shrink-0", className)}>
-      {pulse && (
-        <span
-          className={cn(
-            "absolute inset-0 rounded-full motion-safe:animate-soft-ping",
-            dotColor[tone],
-          )}
-        />
-      )}
-      <span className={cn("relative inline-flex size-1.5 rounded-full", dotColor[tone])} />
-    </span>
-  );
-}
-
-export function Tag({
-  children,
-  tone,
-  className,
-}: {
-  children: ReactNode;
-  tone?: Tone;
-  className?: string;
-}) {
+/** Technical badge: verdigris tint, cream text. */
+export function Tag({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] leading-5",
-        tone ? tones[tone].badge : "border-line bg-slate-50 text-fg-muted",
+        "inline-flex items-center rounded-[2px] border border-verdigris bg-verdigris/30 px-2 py-0.5 font-mono text-[11px] leading-5 text-cream",
         className,
       )}
     >
@@ -86,15 +42,30 @@ export function Tag({
   );
 }
 
+/** Small-caps monospace label. */
+export function MonoLabel({
+  children,
+  className,
+  as: Tag = "p",
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "p" | "span" | "dt" | "div";
+}) {
+  return <Tag className={cn("label-mono text-sand/75", className)}>{children}</Tag>;
+}
+
+/**
+ * Editorial section header: index and eyebrow on a hairline that ends in
+ * a diamond, then a display title with its standfirst on the right.
+ */
 export function SectionHeader({
   index,
   eyebrow,
   title,
   description,
   aside,
-  tone,
 }: {
-  tone?: Tone;
   index: string;
   eyebrow: string;
   title: ReactNode;
@@ -102,22 +73,25 @@ export function SectionHeader({
   aside?: ReactNode;
 }) {
   return (
-    <div className="mb-10 flex flex-col gap-6 sm:mb-12 lg:flex-row lg:items-end lg:justify-between">
-      <div className="max-w-2xl">
-        <p className="mb-4 flex items-center gap-3 font-mono text-[11px] tracking-[0.14em] text-fg-subtle uppercase">
-          <span className={cn("font-semibold tabular-nums", tone ? tones[tone].text : "text-fg-muted")}>{index}</span>
-          <span aria-hidden className={cn("h-px w-6", tone ? tones[tone].solid : "bg-line-strong")} />
-          {eyebrow}
-        </p>
-        <h2 className="text-2xl font-semibold tracking-[-0.03em] text-balance text-fg sm:text-3xl">
+    <header className="mb-12 sm:mb-16">
+      <div className="label-mono flex items-center gap-4 text-sand/75">
+        <span className="font-medium text-bronze">{index}</span>
+        <span className="min-w-0">{eyebrow}</span>
+        <span aria-hidden className="h-px min-w-6 flex-1 bg-line" />
+        <Diamond variant="hollow" className="size-[7px]" />
+      </div>
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <h2 className="font-display text-[2.35rem] leading-[1.04] font-normal tracking-[-0.012em] text-balance text-cream sm:text-5xl lg:col-span-7">
           {title}
         </h2>
-        {description && (
-          <p className="mt-3 text-[15px] leading-relaxed text-pretty text-fg-muted">{description}</p>
+        {(description || aside) && (
+          <div className="lg:col-span-5">
+            {description && <p className="text-[15px] leading-relaxed text-pretty text-sand">{description}</p>}
+            {aside}
+          </div>
         )}
       </div>
-      {aside}
-    </div>
+    </header>
   );
 }
 
