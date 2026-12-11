@@ -28,6 +28,7 @@ const personJsonLd = {
   memberOf: leadership.map((role) => ({
     "@type": "OrganizationRole",
     roleName: role.role,
+    description: role.description,
     startDate: "2026",
     memberOf: { "@type": "Organization", name: role.organization },
   })),
@@ -60,14 +61,12 @@ export default function Home() {
         }}
       />
 
-      {/* Ambient background: very fine dot grid */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-20">
-        <div className="dot-grid absolute inset-0" />
-      </div>
+      {/* Analogue film grain (SVG feTurbulence), barely perceptible. */}
+      <div aria-hidden className="film-grain pointer-events-none fixed inset-0 z-[120] opacity-[0.03]" />
 
       <a
         href="#main"
-        className="fixed top-3 left-3 z-[110] -translate-y-20 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white shadow-button transition-transform focus:translate-y-0"
+        className="fixed top-3 left-3 z-[110] -translate-y-20 rounded-[2px] bg-gold px-3 py-2 text-sm font-medium text-ink transition-transform focus:translate-y-0"
       >
         Aller au contenu
       </a>

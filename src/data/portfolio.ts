@@ -85,7 +85,6 @@ export interface Kpi {
   suffix?: string;
   label: string;
   detail: string;
-  tone: "indigo" | "sky" | "emerald" | "orange";
 }
 
 export interface LeadershipRole {
@@ -98,7 +97,10 @@ export interface LeadershipRole {
   status: string;
   tags: string[];
   description: string;
-  tone: "indigo" | "orange";
+  /** Responsibilities, listed one by one. */
+  missions: string[];
+  /** Background atmosphere of the role's panel. */
+  atmosphere: "british" | "espresso";
 }
 
 export interface SemesterResult {
@@ -131,9 +133,9 @@ export const profile = {
   headline: "Ingénierie des Données, Cloud & IA.",
   /** Triple profile shown under the headline. */
   highlights: [
-    { label: "Excellence académique 2CP ESTIN", tone: "indigo" },
-    { label: "Double certifié Microsoft Fabric", tone: "sky" },
-    { label: "Leadership associatif tech (Origo & AWS Student Builder Group)", tone: "orange" },
+    "Excellence académique 2CP ESTIN",
+    "Double certifié Microsoft Fabric",
+    "Leadership associatif tech (Origo & AWS Student Builder Group)",
   ],
   bio: "J'allie la rigueur mathématique du cycle préparatoire d'ingénieur — 15,78/20 de moyenne en 1CP — à des compétences industrielles vérifiées en Data Engineering, Cloud Computing, IA générative et analyse des risques financiers, que je prolonge par un engagement associatif dans l'écosystème tech de l'ESTIN.",
   linkedin: "https://www.linkedin.com/in/yanis-b-64929a448/",
@@ -480,7 +482,13 @@ export const leadership: LeadershipRole[] = [
     tags: ["Gouvernance", "Coordination", "Événements Tech", "Vie Scientifique"],
     description:
       "Coordination administrative et organisationnelle du club scientifique de l'ESTIN, suivi des activités, gestion interne et pilotage des initiatives étudiantes.",
-    tone: "indigo",
+    missions: [
+      "Coordination administrative et organisationnelle du club scientifique de l'ESTIN",
+      "Suivi des activités",
+      "Gestion interne",
+      "Pilotage des initiatives étudiantes",
+    ],
+    atmosphere: "british",
   },
   {
     id: "aws-student-builder-group",
@@ -493,7 +501,12 @@ export const leadership: LeadershipRole[] = [
     tags: ["Partenariats", "Sponsoring", "Relations Externes", "Écosystème Cloud"],
     description:
       "Développement des relations externes, recherche de sponsors et mise en place de partenariats stratégiques pour soutenir les ateliers et événements de la communauté AWS étudiante.",
-    tone: "orange",
+    missions: [
+      "Développement des relations externes",
+      "Recherche de sponsors",
+      "Mise en place de partenariats stratégiques pour soutenir les ateliers et événements de la communauté AWS étudiante",
+    ],
+    atmosphere: "espresso",
   },
 ];
 
@@ -509,26 +522,22 @@ export const kpis: Kpi[] = [
     suffix: "/20",
     label: "Moyenne 1CP · ESTIN",
     detail: academicResults.year1.semesters
-      .map((sem, i) => `S${i + 1} : ${formatGrade(sem.grade)}`)
+      .map((sem, i) => `S${i + 1} ${formatGrade(sem.grade)}`)
       .join(" · "),
-    tone: "indigo",
   },
   {
     value: `${featuredCerts.length}×`,
     label: "Microsoft Certified Associate",
-    detail: "Examens officiels DP-600 & DP-700",
-    tone: "sky",
+    detail: featuredCerts.map((cert) => cert.exam).join(" & "),
   },
   {
     value: String(totalCredentials),
-    label: "Certificats & Simulations",
-    detail: "Certificats officiels & vérifiables",
-    tone: "emerald",
+    label: "Archives & Simulations",
+    detail: "Certificats & simulations complétés",
   },
   {
-    value: String(leadership.length),
+    value: String(leadership.length).padStart(2, "0"),
     label: "Rôles de Leadership",
-    detail: "Origo & AWS Student Builder Group",
-    tone: "orange",
+    detail: "Origo · AWS Student Builder Group",
   },
 ];

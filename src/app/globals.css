@@ -1,55 +1,67 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* Design tokens — light theme                                         */
+/* Palette — the only colours used across the site                     */
 /* ------------------------------------------------------------------ */
 
+:root {
+  --bg-primary: #131617; /* rgb(19, 22, 23) — Noir charbon bleuté (Fond principal) */
+  --bg-secondary: #24324a; /* rgb(36, 50, 74) — Bleu marine crépusculaire (Sections) */
+  --bg-surface: #343746; /* rgb(52, 55, 70) — Gris-indigo nocturne (Cartes / Surfaces élevées) */
+  --bg-slate: #2b2e36; /* rgb(43, 46, 54) — Gris ardoise (Panneaux / Modales) */
+  --bg-espresso: #231d1b; /* rgb(35, 29, 27) — Brun expresso (Contraste chaud sombre) */
+  --text-primary: #efead8; /* rgb(239, 234, 216) — Crème lunaire (Texte principal / Titres) */
+  --text-secondary: #c4bc9e; /* rgb(196, 188, 158) — Sable pâle (Texte secondaire / Bordures) */
+  --accent-gold: #e6b34b; /* rgb(230, 179, 75) — Or ambré / Halo de phare (CTA, lumière) */
+  --accent-teal: #536566; /* rgb(83, 101, 102) — Vert-de-gris (Badges techniques, détails) */
+  --accent-bronze: #9e7b56; /* rgb(158, 123, 86) — Ocre bronze (Hover, nuances chaudes, index) */
+  --accent-lavender-grey: #4d576f; /* rgb(77, 87, 111) — Bleu-gris lavande (Atmosphère) */
+  --accent-british-green: #262c28; /* rgb(38, 44, 40) — Vert anglais sombre (Surface formelle) */
+
+  /* Architectural hairlines */
+  --line: rgb(196 188 158 / 0.16);
+  --line-soft: rgb(196 188 158 / 0.12);
+  --line-gold: rgb(230 179 75 / 0.55);
+  --line-bronze: rgb(158 123 86 / 0.5);
+
+  --font-display: var(--font-newsreader), "Iowan Old Style", "Times New Roman", serif;
+}
+
+/* Tailwind colour tokens mapped onto the palette (bg-ink, text-cream, …). */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --color-ink: var(--bg-primary);
+  --color-night: var(--bg-secondary);
+  --color-surface: var(--bg-surface);
+  --color-panel: var(--bg-slate);
+  --color-espresso: var(--bg-espresso);
+  --color-cream: var(--text-primary);
+  --color-sand: var(--text-secondary);
+  --color-gold: var(--accent-gold);
+  --color-verdigris: var(--accent-teal);
+  --color-bronze: var(--accent-bronze);
+  --color-lavender: var(--accent-lavender-grey);
+  --color-british: var(--accent-british-green);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-gold: var(--line-gold);
+  --color-line-bronze: var(--line-bronze);
+
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
 @theme {
-  --color-bg: #fafafc;
-  --color-surface: #ffffff;
-  --color-fg: #0f172a;
-  --color-fg-muted: #475569;
-  --color-fg-subtle: #64748b;
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
-  --color-accent: #2563eb;
-  --color-verified: #059669;
-  --color-pending: #d97706;
-
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 12px rgb(15 23 42 / 0.04);
-  --shadow-card-hover: 0 1px 2px rgb(15 23 42 / 0.04), 0 14px 32px -10px rgb(15 23 42 / 0.14);
-  --shadow-float: 0 2px 6px rgb(15 23 42 / 0.05), 0 28px 64px -18px rgb(15 23 42 / 0.28);
-  --shadow-button: 0 1px 2px rgb(37 99 235 / 0.3), 0 6px 16px -4px rgb(37 99 235 / 0.4);
-
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-beacon: beacon 3.2s ease-in-out infinite;
 
-  --animate-soft-ping: soft-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-  --animate-soft-pulse: soft-pulse 2.8s ease-in-out infinite;
-
-  @keyframes soft-ping {
-    0% {
-      transform: scale(1);
-      opacity: 0.5;
-    }
-    70%,
-    100% {
-      transform: scale(2.4);
-      opacity: 0;
-    }
-  }
-
-  @keyframes soft-pulse {
+  /* A lighthouse beam: slow, measured breathing. */
+  @keyframes beacon {
     0%,
     100% {
       opacity: 1;
     }
     50% {
-      opacity: 0.5;
+      opacity: 0.45;
     }
   }
 }
@@ -60,10 +72,11 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
+    background-color: var(--bg-primary);
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
-    scrollbar-color: rgb(15 23 42 / 0.18) transparent;
+    scrollbar-color: rgb(196 188 158 / 0.22) var(--bg-primary);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -75,23 +88,29 @@
   }
 
   body {
-    background-color: var(--color-bg);
-    color: var(--color-fg-muted);
+    background-color: var(--bg-primary);
+    color: var(--text-secondary);
     font-family: var(--font-sans);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--text-primary);
+  }
+
   ::selection {
-    background-color: rgb(56 189 248 / 0.28);
-    color: var(--color-fg);
+    background-color: rgb(230 179 75 / 0.85);
+    color: var(--bg-primary);
   }
 
   section[id] {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 4.5rem;
   }
 
   ::-webkit-scrollbar {
@@ -100,17 +119,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--bg-primary);
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: rgb(15 23 42 / 0.14);
-    border: 3px solid var(--color-bg);
-    border-radius: 999px;
+    background-color: rgb(196 188 158 / 0.2);
+    border: 3px solid var(--bg-primary);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(15 23 42 / 0.26);
+    background-color: rgb(230 179 75 / 0.55);
   }
 
   kbd {
@@ -122,28 +140,30 @@
 /* Utilities                                                           */
 /* ------------------------------------------------------------------ */
 
-/* Very fine dot grid fading towards the edges. */
-@utility dot-grid {
-  background-image: radial-gradient(rgb(15 23 42 / 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, #000 25%, transparent 78%);
-  mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, #000 25%, transparent 78%);
+/* Monospace label: small capitals, wide tracking, tabular figures. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Card surface: pure white, crisp border, soft layered shadow. */
-@utility surface {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-card);
+/* Display serif with optical sizing for large settings. */
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
 }
 
-/* Colourful headline gradient (sky → indigo). */
-@utility text-gradient {
-  background-image: linear-gradient(95deg, #0284c7 0%, #4f46e5 70%, #6366f1 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* One focus treatment everywhere: a fine amber outline. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 1px solid var(--accent-gold);
+    outline-offset: 3px;
+  }
 }
 
 @utility no-scrollbar {
@@ -153,57 +173,8 @@
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Spotlight card layers (driven by --spot-x / --spot-y / --spot)      */
-/* --spot is an "R G B" triple set per card to tint the reflection.    */
-/* ------------------------------------------------------------------ */
-
-.spotlight-glow,
-.spotlight-border {
-  pointer-events: none;
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 300ms var(--ease-out-expo);
-  will-change: opacity;
-}
-
-.spotlight-glow {
-  background: radial-gradient(
-    440px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgb(var(--spot, 37 99 235) / 0.07),
-    transparent 45%
-  );
-}
-
-.spotlight-border {
-  padding: 1px;
-  background: radial-gradient(
-    280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgb(var(--spot, 37 99 235) / 0.6),
-    rgb(var(--spot, 37 99 235) / 0.12) 45%,
-    transparent 70%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
-
-.spotlight:hover .spotlight-glow,
-.spotlight:hover .spotlight-border,
-.spotlight:focus-within .spotlight-glow,
-.spotlight:focus-within .spotlight-border {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .spotlight-glow,
-  .spotlight-border {
-    display: none;
-  }
+/* Analogue film grain, rasterised once and tiled. */
+@utility film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
 }

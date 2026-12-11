@@ -10,17 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowUpRight,
-  Award,
-  BriefcaseBusiness,
-  Users,
-  CornerDownLeft,
-  GraduationCap,
-  Link2,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { Award, BriefcaseBusiness, GraduationCap, Link2, Search, ShieldCheck, Users } from "lucide-react";
 import {
   categoryLabel,
   certifications,
@@ -34,6 +24,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/cn";
 import { useDialogFocus, useScrollLock } from "@/lib/hooks";
 import { matches } from "@/lib/text";
+import { ArrowDiagonal, ArrowLong, CornerMarks } from "@/components/EditorialFrame";
 import { OrgIcon } from "@/components/OrgIcon";
 import { Kbd, LinkedInGlyph } from "@/components/ui";
 import { useUI } from "@/components/UIProvider";
@@ -55,11 +46,11 @@ interface PaletteItem {
 const GROUP_ORDER: Group[] = ["Navigation", "Leadership", "Certifications & Simulations", "Actions"];
 
 const sectionIcons: Record<string, ReactNode> = {
-  leadership: <Users className="size-4" strokeWidth={1.75} />,
-  microsoft: <ShieldCheck className="size-4" strokeWidth={1.75} />,
-  certifications: <Award className="size-4" strokeWidth={1.75} />,
-  simulations: <BriefcaseBusiness className="size-4" strokeWidth={1.75} />,
-  parcours: <GraduationCap className="size-4" strokeWidth={1.75} />,
+  leadership: <Users className="size-4" strokeWidth={1.25} />,
+  microsoft: <ShieldCheck className="size-4" strokeWidth={1.25} />,
+  certifications: <Award className="size-4" strokeWidth={1.25} />,
+  simulations: <BriefcaseBusiness className="size-4" strokeWidth={1.25} />,
+  parcours: <GraduationCap className="size-4" strokeWidth={1.25} />,
 };
 
 function prefersReducedMotion(): boolean {
@@ -75,9 +66,9 @@ function scrollToElement(id: string, highlight = false) {
   if (highlight && !reduced) {
     el.animate(
       [
-        { outline: "2px solid rgb(37 99 235 / 0)", outlineOffset: "6px" },
-        { outline: "2px solid rgb(37 99 235 / 0.75)", outlineOffset: "4px", offset: 0.25 },
-        { outline: "2px solid rgb(37 99 235 / 0)", outlineOffset: "4px" },
+        { outline: "1px solid rgb(230 179 75 / 0)", outlineOffset: "10px" },
+        { outline: "1px solid rgb(230 179 75 / 0.9)", outlineOffset: "6px", offset: 0.25 },
+        { outline: "1px solid rgb(230 179 75 / 0)", outlineOffset: "6px" },
       ],
       { duration: 1800, delay: 450, easing: "ease-out" },
     );
@@ -86,7 +77,7 @@ function scrollToElement(id: string, highlight = false) {
 
 function IconBox({ children }: { children: ReactNode }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-line bg-slate-50 text-fg-muted">
+    <span className="flex size-8 shrink-0 items-center justify-center border border-line text-sand">
       {children}
     </span>
   );
@@ -173,7 +164,7 @@ function useItems(): PaletteItem[] {
         keywords: "copier url lien partager portfolio",
         icon: (
           <IconBox>
-            <Link2 className="size-4" strokeWidth={1.75} />
+            <Link2 className="size-4" strokeWidth={1.25} />
           </IconBox>
         ),
         run: () => {
@@ -267,14 +258,15 @@ function PalettePanel({
       aria-label="Palette de commande"
       tabIndex={-1}
       onKeyDown={onKeyDown}
-      initial={{ opacity: 0, scale: 0.98, y: -8 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.98, y: -4 }}
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="relative flex max-h-[min(560px,calc(100dvh-6rem))] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-float outline-none"
+      className="relative flex max-h-[min(580px,calc(100dvh-6rem))] w-full max-w-xl flex-col border border-sand/30 bg-ink outline-none"
     >
-      <div className="flex items-center gap-3 border-b border-line px-4">
-        <Search className="size-4 shrink-0 text-fg-subtle" aria-hidden />
+      <CornerMarks />
+      <div className="flex items-center gap-3 border-b border-line px-5">
+        <Search className="size-4 shrink-0 text-sand" strokeWidth={1.25} aria-hidden />
         <input
           ref={inputRef}
           type="text"
@@ -284,7 +276,7 @@ function PalettePanel({
           aria-autocomplete="list"
           aria-activedescendant={activeItem ? `palette-${activeItem.id}` : undefined}
           aria-label="Rechercher une certification, une section ou une action"
-          placeholder="Rechercher une certification…"
+          placeholder="Rechercher dans l'index…"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -292,18 +284,18 @@ function PalettePanel({
           }}
           autoComplete="off"
           spellCheck={false}
-          className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-subtle"
+          className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-cream outline-none placeholder:text-sand/70"
         />
-        <button type="button" onClick={onClose} className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent/60" aria-label="Fermer la palette">
+        <button type="button" onClick={onClose} className="shrink-0 focus-ring" aria-label="Fermer la palette">
           <Kbd>Échap</Kbd>
         </button>
       </div>
 
-      <div ref={listRef} id="palette-listbox" role="listbox" aria-label="Résultats" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+      <div ref={listRef} id="palette-listbox" role="listbox" aria-label="Résultats" className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-2">
         {filtered.length === 0 ? (
           <div className="px-4 py-12 text-center">
-            <p className="text-sm text-fg">Aucun résultat</p>
-            <p className="mt-1 text-xs text-fg-subtle">Essayez « Cloud », « Microsoft » ou « Goldman ».</p>
+            <p className="font-display text-xl text-cream italic">Aucun résultat</p>
+            <p className="mt-2 font-mono text-[11.5px] text-sand">Essayez « Cloud », « Microsoft » ou « Goldman ».</p>
           </div>
         ) : (
           groups.map(({ group, entries }) => {
@@ -312,7 +304,7 @@ function PalettePanel({
               <div key={group} role="group" aria-labelledby={headingId}>
                 <div
                   id={headingId}
-                  className="px-2.5 pt-3 pb-1.5 font-mono text-[10px] tracking-[0.12em] text-fg-subtle uppercase"
+                  className="label-mono px-5 pt-4 pb-2 text-[10px] text-sand/70"
                 >
                   {group}
                 </div>
@@ -330,27 +322,28 @@ function PalettePanel({
                       }}
                       onClick={() => select(item)}
                       className={cn(
-                        "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 select-none",
-                        isActive ? "bg-slate-100" : "bg-transparent",
+                        "relative flex min-h-13 cursor-pointer items-center gap-3.5 px-5 py-2 select-none",
+                        isActive ? "bg-night" : "bg-transparent",
                       )}
                     >
+                      {isActive && <span aria-hidden className="absolute inset-y-0 left-0 w-[2px] bg-gold" />}
                       {item.icon}
                       <div className="min-w-0 flex-1">
-                        <p className={cn("truncate text-[13.5px]", isActive ? "text-fg" : "text-fg-muted")}>
+                        <p className={cn("truncate text-[14px]", isActive ? "text-cream" : "text-sand")}>
                           {item.label}
                         </p>
-                        {item.hint && <p className="truncate text-xs text-fg-subtle">{item.hint}</p>}
+                        {item.hint && <p className="mt-0.5 truncate text-[12px] text-sand/75">{item.hint}</p>}
                       </div>
                       {item.meta && (
-                        <span className="hidden shrink-0 font-mono text-[11px] text-fg-subtle tabular-nums sm:inline">
+                        <span className="hidden shrink-0 font-mono text-[11px] text-sand/75 tabular-nums sm:inline">
                           {item.meta}
                         </span>
                       )}
                       {isActive &&
                         (item.external ? (
-                          <ArrowUpRight className="size-4 shrink-0 text-fg-muted" aria-hidden />
+                          <ArrowDiagonal className="text-gold" />
                         ) : (
-                          <CornerDownLeft className="size-3.5 shrink-0 text-fg-muted" aria-hidden />
+                          <ArrowLong slide={false} className="w-6 text-gold" />
                         ))}
                     </div>
                   );
@@ -361,7 +354,7 @@ function PalettePanel({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-2.5 text-[11px] text-fg-subtle">
+      <div className="flex items-center justify-between gap-4 border-t border-line px-5 py-3 font-mono text-[11px] text-sand/75">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <Kbd size="sm">↑</Kbd>
@@ -401,7 +394,7 @@ export function CommandPalette() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
         >
-          <div aria-hidden className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm" onClick={closePalette} />
+          <div aria-hidden className="absolute inset-0 bg-ink/80 backdrop-blur-[2px]" onClick={closePalette} />
           <PalettePanel items={items} onClose={closePalette} panelRef={panelRef} inputRef={inputRef} />
         </motion.div>
       )}
