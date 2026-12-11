@@ -1,24 +1,36 @@
 "use client";
 
-import { useCallback, useRef, type HTMLAttributes, type PointerEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/cn";
+import { tones, type Tone } from "@/lib/tones";
 
 interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
-  /** Adds the hover surface shift (#0C0C0F → #121217). */
+  /** Lifts the card and deepens its shadow on hover. */
   interactive?: boolean;
+  /** Colour of the cursor reflection and hover border. */
+  tone?: Tone;
 }
 
 /**
- * Card surface with a cursor-following halo. The pointer position is written
- * straight to CSS custom properties (no React re-render) and the glow layers
- * only animate `opacity`, keeping the effect on the compositor.
+ * White card with a cursor-following tinted reflection. The pointer position
+ * is written straight to CSS custom properties (no React re-render) and the
+ * glow layers only animate `opacity`, keeping the effect on the compositor.
  */
 export function SpotlightCard({
   children,
   className,
   interactive = true,
+  tone = "sky",
   onPointerMove,
+  style,
   ...rest
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -46,9 +58,10 @@ export function SpotlightCard({
     <div
       ref={ref}
       onPointerMove={handlePointerMove}
+      style={{ "--spot": tones[tone].spot, ...style } as CSSProperties}
       className={cn(
-        "spotlight surface group/card relative isolate rounded-2xl transition-colors duration-300",
-        interactive && "hover:bg-surface-hover/80",
+        "spotlight surface group/card relative isolate rounded-2xl transition-[transform,box-shadow,border-color] duration-300 ease-out-expo",
+        interactive && "hover:-translate-y-0.5 hover:shadow-card-hover",
         className,
       )}
       {...rest}

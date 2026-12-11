@@ -1,4 +1,4 @@
-import { certifications, featuredCerts, profile } from "@/data/portfolio";
+import { certifications, featuredCerts, leadership, profile } from "@/data/portfolio";
 import { siteUrl } from "@/lib/site";
 import { CertModal } from "@/components/CertModal";
 import { CertVault } from "@/components/CertVault";
@@ -7,6 +7,7 @@ import { FeaturedMicrosoft } from "@/components/FeaturedMicrosoft";
 import { Footer } from "@/components/Footer";
 import { GoldmanSimulations } from "@/components/GoldmanSimulations";
 import { Hero } from "@/components/Hero";
+import { LeadershipSection } from "@/components/LeadershipSection";
 import { Navbar } from "@/components/Navbar";
 import { RoadmapSection } from "@/components/RoadmapSection";
 import { UIProvider } from "@/components/UIProvider";
@@ -24,6 +25,12 @@ const personJsonLd = {
     name: `${profile.school} — ${profile.schoolFull}`,
     address: { "@type": "PostalAddress", addressCountry: "DZ" },
   },
+  memberOf: leadership.map((role) => ({
+    "@type": "OrganizationRole",
+    roleName: role.role,
+    startDate: "2026",
+    memberOf: { "@type": "Organization", name: role.organization },
+  })),
   knowsAbout: ["Microsoft Fabric", "Data Engineering", "Cloud Computing", "IA générative", "Analyse des risques"],
   hasCredential: [
     ...featuredCerts.map((cert) => ({
@@ -53,15 +60,14 @@ export default function Home() {
         }}
       />
 
-      {/* Ambient background: dot grid + faint top light */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+      {/* Ambient background: very fine dot grid */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-20">
         <div className="dot-grid absolute inset-0" />
-        <div className="absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,rgb(59_130_246/0.07),transparent_70%)]" />
       </div>
 
       <a
         href="#main"
-        className="fixed top-3 left-3 z-[110] -translate-y-20 rounded-lg bg-fg px-3 py-2 text-sm font-medium text-bg transition-transform focus:translate-y-0"
+        className="fixed top-3 left-3 z-[110] -translate-y-20 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white shadow-button transition-transform focus:translate-y-0"
       >
         Aller au contenu
       </a>
@@ -71,6 +77,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <FeaturedMicrosoft />
+        <LeadershipSection />
         <CertVault />
         <GoldmanSimulations />
         <RoadmapSection />

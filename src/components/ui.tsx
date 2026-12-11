@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { tones, type Tone } from "@/lib/tones";
 
 /* ------------------------------------------------------------------ */
 /* Small presentational primitives (server-safe)                       */
@@ -17,7 +18,7 @@ export function Kbd({
   return (
     <kbd
       className={cn(
-        "inline-flex items-center justify-center rounded-[5px] border border-line bg-white/[0.04] font-mono leading-none font-medium text-fg-muted tabular-nums shadow-hairline",
+        "inline-flex items-center justify-center rounded-[5px] border border-line border-b-line-strong bg-white font-mono leading-none font-medium text-fg-subtle tabular-nums shadow-[0_1px_0_rgb(15_23_42/0.04)]",
         size === "sm" ? "h-[18px] min-w-[18px] px-1 text-[10px]" : "h-5 min-w-5 px-1.5 text-[11px]",
         className,
       )}
@@ -27,12 +28,15 @@ export function Kbd({
   );
 }
 
-type DotTone = "verified" | "pending" | "accent";
+type DotTone = "verified" | "pending" | "accent" | "orange" | "indigo" | "sky";
 
 const dotColor: Record<DotTone, string> = {
-  verified: "bg-verified",
-  pending: "bg-pending",
-  accent: "bg-accent",
+  verified: "bg-emerald-500",
+  pending: "bg-amber-500",
+  accent: "bg-blue-500",
+  orange: "bg-orange-500",
+  indigo: "bg-indigo-500",
+  sky: "bg-sky-500",
 };
 
 /** Status dot with an optional soft ping halo. */
@@ -60,11 +64,20 @@ export function StatusDot({
   );
 }
 
-export function Tag({ children, className }: { children: ReactNode; className?: string }) {
+export function Tag({
+  children,
+  tone,
+  className,
+}: {
+  children: ReactNode;
+  tone?: Tone;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border border-line bg-white/[0.025] px-2 py-0.5 font-mono text-[11px] leading-5 text-fg-muted",
+        "inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] leading-5",
+        tone ? tones[tone].badge : "border-line bg-slate-50 text-fg-muted",
         className,
       )}
     >
@@ -79,7 +92,9 @@ export function SectionHeader({
   title,
   description,
   aside,
+  tone,
 }: {
+  tone?: Tone;
   index: string;
   eyebrow: string;
   title: ReactNode;
@@ -90,8 +105,8 @@ export function SectionHeader({
     <div className="mb-10 flex flex-col gap-6 sm:mb-12 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-2xl">
         <p className="mb-4 flex items-center gap-3 font-mono text-[11px] tracking-[0.14em] text-fg-subtle uppercase">
-          <span className="text-fg-muted tabular-nums">{index}</span>
-          <span aria-hidden className="h-px w-6 bg-line-strong" />
+          <span className={cn("font-semibold tabular-nums", tone ? tones[tone].text : "text-fg-muted")}>{index}</span>
+          <span aria-hidden className={cn("h-px w-6", tone ? tones[tone].solid : "bg-line-strong")} />
           {eyebrow}
         </p>
         <h2 className="text-2xl font-semibold tracking-[-0.03em] text-balance text-fg sm:text-3xl">

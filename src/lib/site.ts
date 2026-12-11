@@ -17,4 +17,4 @@ export const siteUrl = resolveSiteUrl();
 export const siteTitle = `${profile.name} — Ingénierie des Données, Cloud & IA`;
 
 export const siteDescription =
-  "Portfolio de Yanis Benslimane, étudiant en 2CP à l'ESTIN et double certifié Microsoft Fabric Associate (DP-600 & DP-700) : Data Engineering, Cloud Computing, IA générative et analyse des risques financiers.";
+  "Portfolio de Yanis Benslimane, étudiant en 2CP à l'ESTIN (15,78/20 de moyenne en 1CP), double certifié Microsoft Fabric Associate (DP-600 & DP-700) et engagé dans le Club Scientifique Origo et l'AWS Student Builder Group : Data Engineering, Cloud, IA générative et analyse des risques financiers.";

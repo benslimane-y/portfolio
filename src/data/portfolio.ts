@@ -15,7 +15,9 @@ export type OrgId =
   | "goldman-sachs"
   | "estin"
   | "ef"
-  | "sap";
+  | "sap"
+  | "origo"
+  | "aws-sbg";
 
 export type CertCategory = "data-cloud" | "ia-agents" | "cyber-langues" | "business";
 
@@ -79,8 +81,30 @@ export interface RoadmapItem {
 
 export interface Kpi {
   value: string;
+  /** Small unit rendered after the value, e.g. "/20". */
+  suffix?: string;
   label: string;
   detail: string;
+  tone: "indigo" | "sky" | "emerald" | "orange";
+}
+
+export interface LeadershipRole {
+  id: string;
+  org: OrgId;
+  organization: string;
+  context: string;
+  role: string;
+  period: string;
+  status: string;
+  tags: string[];
+  description: string;
+  tone: "indigo" | "orange";
+}
+
+export interface SemesterResult {
+  label: string;
+  grade: number;
+  note?: string;
 }
 
 export interface NavSection {
@@ -105,13 +129,19 @@ export const profile = {
   country: "Algérie",
   badge: "ESTIN · 2ème Année Cycle Préparatoire (2CP)",
   headline: "Ingénierie des Données, Cloud & IA.",
-  subtitle: "Étudiant en 2CP à l'ESTIN · Double certifié Microsoft Fabric Associate.",
-  bio: "J'allie la rigueur mathématique et algorithmique du cycle préparatoire d'ingénieur à des compétences industrielles vérifiées en Data Engineering, Cloud Computing, IA générative et analyse des risques financiers.",
+  /** Triple profile shown under the headline. */
+  highlights: [
+    { label: "Excellence académique 2CP ESTIN", tone: "indigo" },
+    { label: "Double certifié Microsoft Fabric", tone: "sky" },
+    { label: "Leadership associatif tech (Origo & AWS Student Builder Group)", tone: "orange" },
+  ],
+  bio: "J'allie la rigueur mathématique du cycle préparatoire d'ingénieur — 15,78/20 de moyenne en 1CP — à des compétences industrielles vérifiées en Data Engineering, Cloud Computing, IA générative et analyse des risques financiers, que je prolonge par un engagement associatif dans l'écosystème tech de l'ESTIN.",
   linkedin: "https://www.linkedin.com/in/yanis-b-64929a448/",
 } as const;
 
 export const navSections: NavSection[] = [
   { id: "microsoft", label: "Microsoft", paletteLabel: "Microsoft Fabric" },
+  { id: "leadership", label: "Leadership", paletteLabel: "Leadership & engagement associatif" },
   { id: "certifications", label: "Certifications", paletteLabel: "Coffre-fort des certifications" },
   { id: "simulations", label: "Simulations", paletteLabel: "Simulations Goldman Sachs" },
   { id: "parcours", label: "Parcours", paletteLabel: "Parcours & Roadmap" },
@@ -383,6 +413,28 @@ export const simulations: Simulation[] = [
 /* Academic track & roadmap                                            */
 /* ------------------------------------------------------------------ */
 
+/** Formats a grade the French way: 15.78 → "15,78". */
+export function formatGrade(grade: number): string {
+  return grade.toFixed(2).replace(".", ",");
+}
+
+export const academicResults = {
+  year1: {
+    label: "1CP",
+    status: "Validée avec excellence",
+    semesters: [
+      { label: "Semestre 1", grade: 15.64 },
+      { label: "Semestre 2", grade: 15.92, note: "progression continue" },
+    ] satisfies SemesterResult[],
+    average: 15.78,
+  },
+  year2: {
+    label: "2CP",
+    status: "En cours",
+    period: "2026–2027",
+  },
+} as const;
+
 export const academicPillars: string[] = [
   "Algorithmique & Structures de données",
   "Algèbre & Analyse",
@@ -413,6 +465,39 @@ export const roadmap: RoadmapItem[] = [
 ];
 
 /* ------------------------------------------------------------------ */
+/* Leadership & student organisations                                  */
+/* ------------------------------------------------------------------ */
+
+export const leadership: LeadershipRole[] = [
+  {
+    id: "origo",
+    org: "origo",
+    organization: "Club Scientifique Origo",
+    context: "ESTIN",
+    role: "Secrétaire Général",
+    period: "2026 – 2027",
+    status: "En cours",
+    tags: ["Gouvernance", "Coordination", "Événements Tech", "Vie Scientifique"],
+    description:
+      "Coordination administrative et organisationnelle du club scientifique de l'ESTIN, suivi des activités, gestion interne et pilotage des initiatives étudiantes.",
+    tone: "indigo",
+  },
+  {
+    id: "aws-student-builder-group",
+    org: "aws-sbg",
+    organization: "AWS Student Builder Group",
+    context: "Communauté étudiante AWS",
+    role: "External Relations & Sponsorships",
+    period: "2026 – 2027",
+    status: "En cours",
+    tags: ["Partenariats", "Sponsoring", "Relations Externes", "Écosystème Cloud"],
+    description:
+      "Développement des relations externes, recherche de sponsors et mise en place de partenariats stratégiques pour soutenir les ateliers et événements de la communauté AWS étudiante.",
+    tone: "orange",
+  },
+];
+
+/* ------------------------------------------------------------------ */
 /* KPIs                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -420,23 +505,30 @@ export const totalCredentials = featuredCerts.length + certifications.length + s
 
 export const kpis: Kpi[] = [
   {
+    value: formatGrade(academicResults.year1.average),
+    suffix: "/20",
+    label: "Moyenne 1CP · ESTIN",
+    detail: academicResults.year1.semesters
+      .map((sem, i) => `S${i + 1} : ${formatGrade(sem.grade)}`)
+      .join(" · "),
+    tone: "indigo",
+  },
+  {
     value: `${featuredCerts.length}×`,
     label: "Microsoft Certified Associate",
     detail: "Examens officiels DP-600 & DP-700",
+    tone: "sky",
   },
   {
     value: String(totalCredentials),
-    label: "Certifications & Simulations",
-    detail: "Toutes vérifiables par ID / lien",
+    label: "Certificats & Simulations",
+    detail: "Certificats officiels & vérifiables",
+    tone: "emerald",
   },
   {
-    value: "4",
-    label: "Pôles de compétences",
-    detail: "Data/Cloud · IA · Finance · Cyber",
-  },
-  {
-    value: "2CP",
-    label: "Cycle Préparatoire ESTIN",
-    detail: "Parcours Ingénieur Informatique",
+    value: String(leadership.length),
+    label: "Rôles de Leadership",
+    detail: "Origo & AWS Student Builder Group",
+    tone: "orange",
   },
 ];

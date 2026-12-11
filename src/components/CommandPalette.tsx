@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   Award,
   BriefcaseBusiness,
+  Users,
   CornerDownLeft,
   GraduationCap,
   Link2,
@@ -26,6 +27,7 @@ import {
   featuredCerts,
   navSections,
   profile,
+  leadership,
   simulations,
 } from "@/data/portfolio";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -36,7 +38,7 @@ import { OrgIcon } from "@/components/OrgIcon";
 import { Kbd, LinkedInGlyph } from "@/components/ui";
 import { useUI } from "@/components/UIProvider";
 
-type Group = "Navigation" | "Certifications & Simulations" | "Actions";
+type Group = "Navigation" | "Leadership" | "Certifications & Simulations" | "Actions";
 
 interface PaletteItem {
   id: string;
@@ -50,9 +52,10 @@ interface PaletteItem {
   run: () => void;
 }
 
-const GROUP_ORDER: Group[] = ["Navigation", "Certifications & Simulations", "Actions"];
+const GROUP_ORDER: Group[] = ["Navigation", "Leadership", "Certifications & Simulations", "Actions"];
 
 const sectionIcons: Record<string, ReactNode> = {
+  leadership: <Users className="size-4" strokeWidth={1.75} />,
   microsoft: <ShieldCheck className="size-4" strokeWidth={1.75} />,
   certifications: <Award className="size-4" strokeWidth={1.75} />,
   simulations: <BriefcaseBusiness className="size-4" strokeWidth={1.75} />,
@@ -72,9 +75,9 @@ function scrollToElement(id: string, highlight = false) {
   if (highlight && !reduced) {
     el.animate(
       [
-        { outline: "1px solid rgb(59 130 246 / 0)", outlineOffset: "6px" },
-        { outline: "1px solid rgb(59 130 246 / 0.75)", outlineOffset: "4px", offset: 0.25 },
-        { outline: "1px solid rgb(59 130 246 / 0)", outlineOffset: "4px" },
+        { outline: "2px solid rgb(37 99 235 / 0)", outlineOffset: "6px" },
+        { outline: "2px solid rgb(37 99 235 / 0.75)", outlineOffset: "4px", offset: 0.25 },
+        { outline: "2px solid rgb(37 99 235 / 0)", outlineOffset: "4px" },
       ],
       { duration: 1800, delay: 450, easing: "ease-out" },
     );
@@ -83,7 +86,7 @@ function scrollToElement(id: string, highlight = false) {
 
 function IconBox({ children }: { children: ReactNode }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-line bg-white/[0.03] text-fg-muted shadow-hairline">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-line bg-slate-50 text-fg-muted">
       {children}
     </span>
   );
@@ -124,6 +127,16 @@ function useItems(): PaletteItem[] {
       keywords: `${cert.title} ${cert.issuer} ${categoryLabel[cert.category]} ${cert.tags.join(" ")} ${cert.credential?.value ?? ""}`,
       icon: <OrgIcon org={cert.org} size="sm" />,
       run: () => openCert(cert.id),
+    }));
+
+    const roles: PaletteItem[] = leadership.map((role) => ({
+      id: `role-${role.id}`,
+      group: "Leadership",
+      label: `${role.role} — ${role.organization}`,
+      hint: `${role.context} · ${role.period} (${role.status})`,
+      keywords: `leadership club association ${role.organization} ${role.role} ${role.tags.join(" ")}`,
+      icon: <OrgIcon org={role.org} size="sm" />,
+      run: () => scrollToElement(`role-${role.id}`, true),
     }));
 
     const sims: PaletteItem[] = simulations.map((sim) => ({
@@ -172,7 +185,7 @@ function useItems(): PaletteItem[] {
       },
     ];
 
-    return [...nav, ...featured, ...vault, ...sims, ...actions];
+    return [...nav, ...roles, ...featured, ...vault, ...sims, ...actions];
   }, [openCert, notify]);
 }
 
@@ -258,7 +271,7 @@ function PalettePanel({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98, y: -4 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="relative flex max-h-[min(560px,calc(100dvh-6rem))] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface/95 shadow-float outline-none backdrop-blur-xl"
+      className="relative flex max-h-[min(560px,calc(100dvh-6rem))] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-float outline-none"
     >
       <div className="flex items-center gap-3 border-b border-line px-4">
         <Search className="size-4 shrink-0 text-fg-subtle" aria-hidden />
@@ -318,7 +331,7 @@ function PalettePanel({
                       onClick={() => select(item)}
                       className={cn(
                         "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 select-none",
-                        isActive ? "bg-white/[0.06]" : "bg-transparent",
+                        isActive ? "bg-slate-100" : "bg-transparent",
                       )}
                     >
                       {item.icon}
@@ -388,7 +401,7 @@ export function CommandPalette() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
         >
-          <div aria-hidden className="absolute inset-0 bg-black/60 backdrop-blur-[3px]" onClick={closePalette} />
+          <div aria-hidden className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm" onClick={closePalette} />
           <PalettePanel items={items} onClose={closePalette} panelRef={panelRef} inputRef={inputRef} />
         </motion.div>
       )}
