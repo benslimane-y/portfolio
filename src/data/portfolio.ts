@@ -17,7 +17,8 @@ export type OrgId =
   | "ef"
   | "sap"
   | "origo"
-  | "aws-sbg";
+  | "aws-sbg"
+  | "copado";
 
 export type CertCategory = "data-cloud" | "ia-agents" | "cyber-langues" | "business";
 
@@ -223,6 +224,33 @@ export const categoryLabel: Record<CertCategory, string> = {
 
 export const certifications: Certification[] = [
   {
+    id: "hcia-datacom",
+    title: "HCIA-Datacom",
+    issuer: "Huawei Certification",
+    org: "huawei",
+    category: "data-cloud",
+    date: "Déc. 2026",
+    dateISO: "2026-12",
+    credential: { label: "N°", value: "01010390149810462691409" },
+    verifyUrl: "https://e.huawei.com/cn/talent/#/cert/certificate-verification",
+    tags: ["Réseaux de données", "Routage & Commutation", "TCP/IP"],
+    summary:
+      "Certification officielle Huawei Certified ICT Associate (HCIA) en communication de données : fondamentaux des réseaux, routage et commutation. Valide jusqu'au 15 déc. 2029.",
+  },
+  {
+    id: "copado-data-360",
+    title: "Copado Certified: Copado Data 360",
+    issuer: "Copado",
+    org: "copado",
+    category: "data-cloud",
+    date: "16 Déc. 2026",
+    dateISO: "2026-12-16",
+    credential: { label: "ID", value: "090545" },
+    tags: ["Copado Data 360", "Salesforce", "DevOps"],
+    summary:
+      "Certification Copado Data 360, délivrée dans le cadre du programme de certification Copado Salesforce DevOps.",
+  },
+  {
     id: "hcia-cloud-computing-v55",
     title: "HCIA-Cloud Computing V5.5 Course",
     issuer: "Huawei ICT Academy",
@@ -258,6 +286,32 @@ export const certifications: Certification[] = [
     credential: { label: "Code", value: "ICT20261024000918" },
     tags: ["IaaS / PaaS / SaaS", "Déploiement Cloud"],
     summary: "Modèles de services, architectures de déploiement et concepts essentiels du cloud.",
+  },
+  {
+    id: "copado-agentia-advanced",
+    title: "Copado Certified: Agentia Advanced",
+    issuer: "Copado",
+    org: "copado",
+    category: "ia-agents",
+    date: "17 Déc. 2026",
+    dateISO: "2026-12-17",
+    credential: { label: "ID", value: "090670" },
+    tags: ["Agents IA", "Copado Agentia", "Salesforce DevOps"],
+    summary:
+      "Certification avancée Copado Agentia sur les agents IA, délivrée dans le cadre du programme de certification Copado Salesforce DevOps.",
+  },
+  {
+    id: "copado-ai",
+    title: "Copado Certified: Copado AI",
+    issuer: "Copado",
+    org: "copado",
+    category: "ia-agents",
+    date: "15 Déc. 2026",
+    dateISO: "2026-12-15",
+    credential: { label: "ID", value: "090330" },
+    tags: ["Copado AI", "IA générative", "Salesforce DevOps"],
+    summary:
+      "Certification Copado AI, délivrée dans le cadre du programme de certification Copado Salesforce DevOps.",
   },
   {
     id: "claude-code-in-action",
@@ -448,8 +502,9 @@ export const academicPillars: string[] = [
 export const roadmap: RoadmapItem[] = [
   {
     id: "ef-set",
-    title: "EF SET English Certificate",
-    description: "Certification officielle du niveau d'anglais (échelle CECRL).",
+    title: "EF SET 50-min English Certificate",
+    description:
+      "Test d'anglais complet de 50 minutes (compréhension écrite et orale) : certificat officiel du niveau, aligné sur l'échelle CECRL.",
     org: "ef",
   },
   {
@@ -459,9 +514,9 @@ export const roadmap: RoadmapItem[] = [
     org: "sap",
   },
   {
-    id: "huawei-hcia",
-    title: "2x Huawei Certified ICT Associate (HCIA)",
-    description: "Passage des examens officiels de certification Huawei ICT.",
+    id: "huawei-hcia-security",
+    title: "Huawei HCIA-Security",
+    description: "Passage de l'examen officiel Huawei Certified ICT Associate en sécurité réseau.",
     org: "huawei",
   },
 ];

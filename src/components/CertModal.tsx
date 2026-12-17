@@ -90,7 +90,11 @@ function ModalBody({
           <div className="mt-4 flex flex-col gap-4 border border-line bg-espresso p-4 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <p className="label-mono text-[10px] text-sand/75">
-                {cert.credential.label === "Code" ? "Code de vérification" : "Identifiant"}
+                {cert.credential.label === "Code"
+                  ? "Code de vérification"
+                  : cert.credential.label === "N°"
+                    ? "Numéro de certificat"
+                    : "Identifiant"}
               </p>
               <p className="mt-1.5 font-mono text-[13px] break-all text-cream tabular-nums">{cert.credential.value}</p>
             </div>

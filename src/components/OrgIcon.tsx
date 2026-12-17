@@ -32,6 +32,7 @@ export const orgName: Record<OrgId, string> = {
   sap: "SAP",
   origo: "Club Scientifique Origo",
   "aws-sbg": "AWS Student Builder Group",
+  copado: "Copado",
 };
 
 /** Monogram rendered inside the 24×24 viewBox. */
@@ -130,6 +131,7 @@ const glyphs: Record<OrgId, ReactNode> = {
     </g>
   ),
   ef: <Monogram text="EF" />,
+  copado: <Monogram text="CP" />,
   sap: <Monogram text="SAP" size={9} />,
   // Orbit around an origin point.
   origo: (
