@@ -18,10 +18,10 @@ Direction artistique : éditoriale, rétro-onirique et cinématographique. Fonds
 - Hero : titre en Newsreader, fiche profil encadrée et registre KPI continu (moyenne 1CP, Microsoft, archives & simulations, leadership)
 - Section Microsoft Fabric (DP-600 / DP-700) en plaques de dossier : lien Microsoft Learn + copie de l'ID
 - Leadership & engagement : panneaux architecturaux (vert anglais / expresso) pour Origo et l'AWS Student Builder Group
-- Coffre-fort des 11 certifications en index éditorial : onglets sur ligne de base, compteurs, recherche instantanée (insensible aux accents), modale de détail avec ID copiable
+- Coffre-fort des 15 certifications en index éditorial : onglets sur ligne de base, compteurs, recherche instantanée (insensible aux accents), modale de détail avec ID copiable
 - Simulations Goldman Sachs (Forage) en triptyque, codes de vérification copiables
 - Parcours ESTIN (règles graduées S1/S2, moyenne 1CP, frise 1CP → 2CP → cycle supérieur) & roadmap des prochaines certifications
-- Palette de commande `⌘K` / `Ctrl K` : recherche parmi les 16 titres, navigation, actions rapides — entièrement pilotable au clavier
+- Palette de commande `⌘K` / `Ctrl K` : recherche parmi les 20 titres, navigation, actions rapides — entièrement pilotable au clavier
 - SEO : métadonnées OpenGraph/Twitter, image OG générée, JSON-LD `Person`, `robots.txt`, `sitemap.xml`, favicon SVG `YB`
 - Accessibilité : focus piégé dans les dialogues et restauré à la fermeture, lien d'évitement, `prefers-reduced-motion` respecté
 
